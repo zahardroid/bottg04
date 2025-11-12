@@ -2,7 +2,7 @@ import asyncio
 import os
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
-from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
+from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
 from dotenv import load_dotenv
 
 # Загружаем переменные окружения из .env файла
@@ -46,9 +46,25 @@ def get_main_keyboard():
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message):
     await message.answer(
-        "Выберите действие:",
+        "Выберите действие:\n\n"
+        "Используйте /links для просмотра инлайн-кнопок со ссылками.",
         reply_markup=get_main_keyboard()
     )
+
+
+# Обработчик команды /help
+@dp.message(Command("help"))
+async def cmd_help(message: types.Message):
+    help_text = (
+        "📋 Доступные команды:\n\n"
+        "/start - Показать меню с кнопками (reply keyboard)\n"
+        "/links - Показать инлайн-кнопки со ссылками\n"
+        "/help - Показать эту справку\n\n"
+        "💡 Разница:\n"
+        "• Reply keyboard (из /start) - кнопки внизу экрана\n"
+        "• Inline buttons (из /links) - кнопки внутри сообщения"
+    )
+    await message.answer(help_text)
 
 
 # Обработчик кнопки "Привет"
@@ -63,6 +79,27 @@ async def handle_hello(message: types.Message):
 async def handle_goodbye(message: types.Message):
     user_name = message.from_user.first_name or "пользователь"
     await message.answer(f"До свидания, {user_name}!")
+
+
+# Создаем инлайн-клавиатуру с URL-ссылками
+def get_links_keyboard():
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="📰 Новости", url="https://www.bbc.com/news")],
+            [InlineKeyboardButton(text="🎵 Музыка", url="https://music.youtube.com")],
+            [InlineKeyboardButton(text="📺 Видео", url="https://www.youtube.com")]
+        ]
+    )
+    return keyboard
+
+
+# Обработчик команды /links
+@dp.message(Command("links"))
+async def cmd_links(message: types.Message):
+    await message.answer(
+        "Выберите категорию:",
+        reply_markup=get_links_keyboard()
+    )
 
 
 # Главная функция для запуска бота
